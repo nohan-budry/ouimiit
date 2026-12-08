@@ -8,11 +8,12 @@ The server is built with Node.js and Express. It serves as a backend to manage p
 
 ### Running the Server
 
-To start the server, run:
+After installing dependencies with `npm ci`, build and start the server:
 ```bash
+npm run build
 npm start
 ```
-The server will be available at `http://localhost:3000`.
+Express serves the built frontend and public files at `http://localhost:3000` alongside the poll API.
 
 ## API Specifications
 

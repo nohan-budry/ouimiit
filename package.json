@@ -4,7 +4,7 @@
   "engines": {
     "node": ">=26.0.0"
   },
-  "main": "src/server/server.js",
+  "main": "dist/server/server.js",
   "repository": {
     "type": "git",
     "url": "https://github.com/nohan-budry/ouimiit"
@@ -14,14 +14,23 @@
     "url": "https://github.com/nohan-budry/ouimiit/issues"
   },
   "scripts": {
-    "start": "node src/server/server.js",
-    "dev": "node --watch src/server/server.js",
+    "build": "node scripts/build.mjs",
+    "start": "node dist/server/server.js",
+    "dev": "concurrently --kill-others --names server,frontend \"npm:dev:server\" \"npm:dev:frontend\"",
+    "dev:server": "node --watch src/server/server.js",
+    "dev:frontend": "vite",
     "test": "node --test test/server",
+    "test:dist": "npm run build && node --test test/dist",
     "test:coverage": "node --experimental-test-coverage --test --test-coverage-include-all '--test-coverage-include=src/server/**/*.js' test/server",
     "test:migrate:v1-to-v2": "node --test scripts/migrate-v1-to-v2/migrate.test.js",
     "migrate:v1-to-v2": "node scripts/migrate-v1-to-v2/migrate.js"
   },
   "dependencies": {
     "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "alpinejs": "^3.17.6",
+    "concurrently": "^10.1.0",
+    "vite": "^8.4.1"
   }
 }

@@ -1,16 +1,30 @@
 const express = require('express');
 const path = require('path');
+const { normalizeBasePath } = require('./base-path');
 const { openDatabase } = require('./db/database');
 const { registerPollRoutes } = require('./routes/polls');
 
-const PROJECT_ROOT = path.resolve(__dirname, '../..');
+const DIST_ROOT = path.resolve(__dirname, '../../dist');
 
-const createApp = (database) => {
+const createApp = (database, { basePath = process.env.OUIMIIT_BASE_PATH } = {}) => {
     const app = express();
+    const base = normalizeBasePath(basePath, 'OUIMIIT_BASE_PATH');
+    const mount = base === '/' ? '/' : base.slice(0, -1);
+    const router = express.Router();
 
-    app.use(express.json());
-    app.use(express.static(path.join(PROJECT_ROOT, 'public')));
-    registerPollRoutes(app, database);
+    if (mount !== '/') {
+        app.get(mount, (req, res, next) => {
+            if (req.path.endsWith('/')) return next();
+            // Resolve relative asset and API URLs beneath the mount, not beside it.
+            return res.redirect(308, `${base}${req.url.slice(req.path.length)}`);
+        });
+    }
+
+    router.use(express.json());
+    registerPollRoutes(router, database);
+    router.use(express.static(path.join(DIST_ROOT, 'frontend')));
+    router.use(express.static(path.join(DIST_ROOT, 'public'), { index: false }));
+    app.use(mount, router);
     app.use((error, req, res, next) => {
         if (error.type === 'entity.parse.failed') {
             return res.status(400).json({ error: 'JSON invalide' });
