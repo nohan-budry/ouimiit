@@ -35,29 +35,49 @@ Existing JSON poll files are not imported automatically. For a one-time v1-to-v2
 Requires Node.js 26.0.0 or newer. The project uses Node's built-in `node:sqlite` module and is tested on Node 26.
 
 ```bash
-npm install
+npm ci
 ```
 
 ## Run (dev)
-
-Dev mode watches `src/server/server.js` for server restarts.
 
 ```bash
 npm run dev
 ```
 
+Open Vite at `http://localhost:5173` for frontend hot reload. Vite proxies `/api` to Express, which watches server code and defaults to port 3000.
+
+### Run dev under a URL prefix
+
+Set `OUIMIIT_BASE_PATH` to put the dev page, assets, and API behind the same prefix:
+
+```bash
+OUIMIIT_BASE_PATH=/ouimiit npm run dev
+```
+
+Open `http://localhost:5173/ouimiit/`. Leave the variable unset or empty to serve at `/`. `OUIMIIT_DEV_BASE_PATH` is still supported if you want Vite to use a different prefix from Express.
+
 ## Run (prod)
 
 ```bash
+npm run build
 npm start
 ```
 
-Server listens on `http://localhost:3000`.
+Open `http://localhost:3000`. Express serves the built frontend and public files from `dist/`. Vite bundles Alpine.js from npm; Tailwind still loads from its CDN. The build copies the server and its SQL migrations into `dist/` and leaves `data/` untouched. Rebuild after changing the source files.
+
+To serve production under a URL prefix, set `OUIMIIT_BASE_PATH` when starting Express. No rebuild is needed to change it:
+
+```bash
+OUIMIIT_BASE_PATH=/ouimiit npm start
+```
+
+Open `http://localhost:3000/ouimiit/`. The frontend, API, and public files all use the same prefix. Leave `OUIMIIT_BASE_PATH` unset or empty to serve at `/`. If you use a reverse proxy, forward the prefix unchanged. In Docker, pass the same variable with `-e OUIMIIT_BASE_PATH=/ouimiit`.
+
+Run `npm test` for server tests or `npm run test:dist` to build and smoke-test the production output.
 
 ## Docker
 
-The Docker image uses `node:26-alpine`, installs dependencies, and runs
-`src/server/server.js` on port 3000.
+The Docker image builds the app in a separate stage, then runs `dist/server/server.js` on port 3000 with only production npm dependencies installed.
 
 Build and run:
 
